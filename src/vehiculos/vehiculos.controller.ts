@@ -52,7 +52,7 @@ export class VehiculosController {
   @Delete('vehiculo/eliminar')
   @HttpCode(HttpStatus.OK)
   async EliminarVehiculo(@Body('placa') placa: string) {
-    const vehiculo = await this.vehiculosService.ObtenerVehiculoPorId(placa);
+    const vehiculo = await this.vehiculosService.EliminarVehiculo(placa);
     return {
       message: 'Vehiculo eliminado exitosamente',
       vehiculo,
