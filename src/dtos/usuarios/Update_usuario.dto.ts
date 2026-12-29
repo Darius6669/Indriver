@@ -1,6 +1,7 @@
 import {
   IsString,
   IsNotEmpty,
+  IsOptional,
   MinLength,
   MaxLength,
   Matches,
@@ -17,6 +18,7 @@ export class UpdateUsuarioDTO {
    * @IsString y @IsNotEmpty validan texto no vacio; @MinLength(5)/
    * @MaxLength(50) exigen entre 5 y 50 caracteres.
    */
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MinLength(5)
@@ -27,6 +29,7 @@ export class UpdateUsuarioDTO {
    * Nueva contrasena.
    * @IsString y @IsNotEmpty validan texto no vacio.
    */
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   contrasena?: string;
@@ -35,6 +38,7 @@ export class UpdateUsuarioDTO {
    * Nuevo rol.
    * @IsString y @IsNotEmpty validan texto no vacio.
    */
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   rol?: string;
@@ -43,6 +47,7 @@ export class UpdateUsuarioDTO {
    * Nuevo estado activo/inactivo.
    * @IsBoolean exige booleano y @IsNotEmpty lo obliga si se envia.
    */
+  @IsOptional()
   @IsBoolean()
   @IsNotEmpty()
   status?: boolean;
@@ -52,6 +57,7 @@ export class UpdateUsuarioDTO {
    * @IsString y @IsNotEmpty validan texto no vacio; @MaxLength(8) limita a
    * 8 caracteres; @Matches(^[0-9]+$) exige solo digitos.
    */
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(8)
@@ -63,6 +69,7 @@ export class UpdateUsuarioDTO {
    * @IsString y @IsNotEmpty validan texto no vacio; @MaxLength(50) limita a
    * 50 caracteres.
    */
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
