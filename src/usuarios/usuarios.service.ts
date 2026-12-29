@@ -13,12 +13,15 @@ import * as bcrypt from 'bcrypt';
  * entidad: son columnas aplanadas de persona + cooperativa + usuario.
  */
 export interface UsuarioCooperativaRow {
+  user_id: number;
+  username: string;
+  rol: string;
+  status: boolean;
   persona_nombre: string;
   persona_apellido: string;
   persona_cedula: string;
   cooperativa_nombre: string;
   cooperativa_rif: string;
-  username: string;
 }
 
 /**
@@ -183,12 +186,15 @@ export class UsuariosService {
       // ILIKE + comodines: coincidencia sin distinguir mayúsculas ni parcial.
       .where('cooperativa.nombre ILIKE :nombre', { nombre: `%${cooperativa}%` })
       .select([
+        'usuario.user_id AS user_id',
+        'usuario.username AS username',
+        'usuario.rol AS rol',
+        'usuario.status AS status',
         'persona.nombre AS persona_nombre',
         'persona.apellido AS persona_apellido',
         'persona.cedula AS persona_cedula',
         'cooperativa.nombre AS cooperativa_nombre',
         'cooperativa.rif_cooperativa AS cooperativa_rif',
-        'usuario.username AS username',
       ])
       .getRawMany<UsuarioCooperativaRow>();
 
@@ -212,7 +218,7 @@ export class UsuariosService {
 
   /**
    * Actualiza parcialmente un usuario. Si llega contraseña se re-encripta y si
-   * llegan cédula y cooperativa juntas se reasignan las relaciones; el resto de
+   * llegan cédula y/o cooperativa se reasignan las relaciones; el resto de
    * campos se sobrescriben solo si vienen en el DTO (operador ?? conserva el
    * valor actual cuando son undefined/null). Al final recarga el usuario.
    */
@@ -220,7 +226,11 @@ export class UsuariosService {
     username: string,
     updateusuarioDTO: UpdateUsuarioDTO,
   ): Promise<UsuariosEntity> {
-    const existeUsuario = await this.ObtenerUsuarioUsername(username);
+    // Se cargan las relaciones para no perderlas al guardar cambios parciales.
+    const existeUsuario = await this.usuariosRepository.findOne({
+      where: { username },
+      relations: ['persona', 'cooperativa'],
+    });
     if (!existeUsuario) {
       throw new NotFoundException(
         `El usuario con username ${username} no esta registrado.`,
@@ -234,18 +244,18 @@ export class UsuariosService {
       existeUsuario.username =
         updateusuarioDTO.username ?? existeUsuario.username;
       existeUsuario.status = updateusuarioDTO.status ?? existeUsuario.status;
-      // Las relaciones persona/cooperativa se actualizan solo si vienen ambas.
-      if (updateusuarioDTO.cedula_id && updateusuarioDTO.cooperativa_id) {
+      existeUsuario.rol = updateusuarioDTO.rol ?? existeUsuario.rol;
+      // Las relaciones se actualizan solo si el DTO las incluye; si no,
+      // se conservan las que ya tiene el usuario.
+      if (updateusuarioDTO.cedula_id) {
         const persona = await this.ValidarPersona(updateusuarioDTO.cedula_id);
+        existeUsuario.persona = persona;
+      }
+      if (updateusuarioDTO.cooperativa_id) {
         const cooperativa = await this.ValidarCooperativa(
           updateusuarioDTO.cooperativa_id,
         );
-        existeUsuario.persona = persona;
         existeUsuario.cooperativa = cooperativa;
-      } else {
-        throw new NotFoundException(
-          `La persona con cédula ${updateusuarioDTO.cedula_id} o la cooperativa con rif ${updateusuarioDTO.cooperativa_id} no estan registradas.`,
-        );
       }
 
       const update = await this.usuariosRepository.save(existeUsuario);

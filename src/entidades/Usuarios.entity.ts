@@ -39,7 +39,6 @@ export class UsuariosEntity {
   status!: boolean;
 
   @Column()
-  @Exclude() //
   rol!: string;
 
   /**
