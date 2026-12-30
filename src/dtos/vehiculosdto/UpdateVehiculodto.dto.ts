@@ -46,13 +46,15 @@ export class UpdateVehiculoDto {
 
   /**
    * Nuevo ano de fabricacion.
-   * @IsISO8601 exige fecha ISO 8601; @IsOptional permite omitirla;
-   * @IsNotEmpty la obliga si se envia el campo.
+   * Se declara como string para que la conversion implicita global del
+   * ValidationPipe no lo transforme a Date antes de validar; @IsISO8601 exige
+   * una cadena ISO 8601 valida. El servicio la convierte a Date al guardar.
+   * @IsOptional permite omitirla; @IsNotEmpty la obliga si se envia el campo.
    */
   @IsISO8601()
   @IsOptional()
   @IsNotEmpty()
-  anofabricacion?: Date;
+  anofabricacion?: string;
 
   /**
    * Nueva cooperativa asociada.

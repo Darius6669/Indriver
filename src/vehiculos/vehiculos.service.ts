@@ -140,8 +140,9 @@ export class VehiculosService {
     // Asignaciones parciales: solo sobrescriben si el valor viene definido.
     vehiculo.modelo = updateVehiculodto.modelo ?? vehiculo.modelo;
     vehiculo.color = updateVehiculodto.color ?? vehiculo.color;
-    vehiculo.anofabricacion =
-      updateVehiculodto.anofabricacion ?? vehiculo.anofabricacion;
+    vehiculo.anofabricacion = updateVehiculodto.anofabricacion
+      ? new Date(updateVehiculodto.anofabricacion)
+      : vehiculo.anofabricacion;
     return this.vehiculoRepository.save(vehiculo);
   }
 }

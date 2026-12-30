@@ -14,14 +14,17 @@ export class UpdateCooperativaDto {
   /**
    * Nuevo RIF de la cooperativa.
    * @IsOptional permite omitirlo; @IsString y @IsNotEmpty validan texto no
-   * vacio; @MaxLength(50) limita a 50 caracteres; @Matches(^[0-9]+$) exige
-   * solo digitos.
+   * vacio; @MaxLength(50) limita a 50 caracteres; @Matches exige el formato de
+   * RIF venezolano (letra, guion, digitos, guion, digito verificador), igual
+   * que el DTO de creacion.
    */
   @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  @Matches(/^[0-9]+$/, { message: 'La cédula debe contener solo números' })
+  @Matches(/^[A-Za-z]-\d+-[0-9A-Za-z]$/, {
+    message: 'El RIF debe tener el formato J-12345678-9',
+  })
   rif_cooperativa?: string;
 
   /**
