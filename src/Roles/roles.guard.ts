@@ -51,6 +51,10 @@ export class RolesGuard implements CanActivate {
     }
 
     // Verificar si el rol del usuario está en los roles permitidos
-    return requiredRoles.some((role) => user.rol === role);
+    // (comparación sin distinguir mayúsculas para tolerar datos históricos).
+    const rolUsuario = user.rol.trim().toLowerCase();
+    return requiredRoles.some(
+      (role) => role.trim().toLowerCase() === rolUsuario,
+    );
   }
 }

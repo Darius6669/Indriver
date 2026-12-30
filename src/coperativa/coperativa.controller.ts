@@ -29,6 +29,7 @@ export class CoperativaController {
 
   /** Crea una cooperativa nueva (201 Created). */
   @Post('cooperativas/crear')
+  @Roles(['Superadmin']) // Solo Superadmin crea cooperativas
   @HttpCode(HttpStatus.CREATED)
   async crearCooperativa(@Body() createcooperativadto: CreateCooperativaDto) {
     return this.cooperativaService.CrearCooperativa(createcooperativadto);
@@ -52,6 +53,7 @@ export class CoperativaController {
 
   /** Elimina una cooperativa por su RIF enviado en el cuerpo (200 OK). */
   @Delete('cooperativas/eliminar')
+  @Roles(['Superadmin']) // Solo Superadmin elimina cooperativas
   @HttpCode(HttpStatus.OK)
   async EliminarCooperativa(@Body('rif_cooperativa') rif_cooperativa: string) {
     return this.cooperativaService.EliminarCooperativa(rif_cooperativa);
@@ -59,6 +61,7 @@ export class CoperativaController {
 
   /** Actualiza parcialmente una cooperativa usando el RIF del cuerpo (200 OK). */
   @Patch('cooperativas/actualizar')
+  @Roles(['Superadmin']) // Solo Superadmin actualiza cooperativas
   @HttpCode(HttpStatus.OK)
   async ActualizarCooperativa(
     @Body('rif_cooperativa') rif_cooperativa: string,

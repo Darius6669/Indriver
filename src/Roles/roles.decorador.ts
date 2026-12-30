@@ -15,7 +15,20 @@ export const Roles = Reflector.createDecorator<Role[]>();
  */
 export const ROLES_VALIDOS: Role[] = ['Conductor', 'Admin', 'Superadmin'];
 
+/**
+ * Devuelve el rol canonico (con mayusculas correctas) o null si no es valido.
+ * La comparacion ignora mayusculas y espacios para tolerar datos historicos
+ * como "conductor" o "admin".
+ */
+export function normalizarRol(rol: string | null | undefined): Role | null {
+  if (typeof rol !== 'string') return null;
+  const buscado = rol.trim().toLowerCase();
+  return (
+    ROLES_VALIDOS.find((valido) => valido.toLowerCase() === buscado) ?? null
+  );
+}
+
 /** true si el rol del usuario es uno de los permitidos. */
 export function esRolValido(rol: string | null | undefined): rol is Role {
-  return typeof rol === 'string' && ROLES_VALIDOS.includes(rol.trim() as Role);
+  return normalizarRol(rol) !== null;
 }

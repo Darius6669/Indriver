@@ -30,7 +30,7 @@ export class LicenciasController {
    * Crear licencia: Solo un Admin puede registrar licencias a nombre de alguien.
    */
   @Post('/Crear-Licencia')
-  @Roles(['Admin']) // Solo Admin
+  @Roles(['Admin', 'Superadmin'])
   @HttpCode(HttpStatus.CREATED)
   async Crear(@Body() dto: CreateLicenciaDto) {
     const licencia = await this.licenciasService.CreateLicencia(dto);
@@ -45,7 +45,7 @@ export class LicenciasController {
    * pero si lo dejas así, ambos roles pueden listar).
    */
   @Get('/Obtener-Licencias')
-  @Roles(['Admin', 'Conductor']) 
+  @Roles(['Admin', 'Superadmin', 'Conductor'])
   async ObtenerTodas() {
     const licencias = await this.licenciasService.ObtenerLicencias();
     return {
@@ -58,7 +58,7 @@ export class LicenciasController {
    * Obtener licencia por ID.
    */
   @Get('/Obtener-Licencia/:id')
-  @Roles(['Admin', 'Conductor'])
+  @Roles(['Admin', 'Superadmin', 'Conductor'])
   async ObtenerPorId(@Param('id') id: string) {
     const licencia = await this.licenciasService.ObtenerLicenciaId(id);
     return {
@@ -71,7 +71,7 @@ export class LicenciasController {
    * Actualizar licencia: Solo Admin.
    */
   @Patch('/Actualizar-Licencia/:id')
-  @Roles(['Admin'])
+  @Roles(['Admin', 'Superadmin'])
   async Actualizar(@Param('id') id: string, @Body() dto: UpdateLicenciaDto) {
     const licencia = await this.licenciasService.ActualizarLicencia(id, dto);
     return {
@@ -84,7 +84,7 @@ export class LicenciasController {
    * Eliminar licencia: Solo Admin.
    */
   @Delete('/Eliminar-Licencia/:id')
-  @Roles(['Admin'])
+  @Roles(['Admin', 'Superadmin'])
   async Eliminar(@Param('id') id: string) {
     const licencia = await this.licenciasService.EliminarLicencia(id);
     return {

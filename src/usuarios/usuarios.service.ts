@@ -1,4 +1,9 @@
-import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateUsuarioDTO } from 'src/dtos/usuarios/Create_usuario.dto';
@@ -6,6 +11,11 @@ import { UpdateUsuarioDTO } from 'src/dtos/usuarios/Update_usuario.dto';
 import { UsuariosEntity } from 'src/entidades/Usuarios.entity';
 import { PersonaEntity } from 'src/entidades/persona.entity';
 import { CooperativaEntity } from 'src/entidades/cooperativa.entity';
+import { LicenciaEntity } from 'src/entidades/Licencia.entity';
+import {
+  normalizarRol,
+  ROLES_VALIDOS,
+} from 'src/Roles/roles.decorador';
 import * as bcrypt from 'bcrypt';
 
 /**
@@ -39,6 +49,8 @@ export class UsuariosService {
     private personaRepository: Repository<PersonaEntity>,
     @InjectRepository(CooperativaEntity)
     private cooperativaRepository: Repository<CooperativaEntity>,
+    @InjectRepository(LicenciaEntity)
+    private licenciaRepository: Repository<LicenciaEntity>,
   ) {}
 
   /**
@@ -119,6 +131,12 @@ export class UsuariosService {
   async CreateUsuario(
     createUsuarioDTO: CreateUsuarioDTO,
   ): Promise<UsuariosEntity> {
+    const rolNormalizado = normalizarRol(createUsuarioDTO.rol);
+    if (!rolNormalizado) {
+      throw new BadRequestException(
+        `Rol invalido. Roles permitidos: ${ROLES_VALIDOS.join(', ')}.`,
+      );
+    }
     const persona = await this.ValidarPersona(createUsuarioDTO.cedula_id);
     const cooperativa = await this.ValidarCooperativa(
       createUsuarioDTO.cooperativa_id,
@@ -137,7 +155,7 @@ export class UsuariosService {
         Usuario.contrasena = await this.EncriptarPassword(
           createUsuarioDTO.contrasena,
         );
-        Usuario.rol = createUsuarioDTO.rol;
+        Usuario.rol = rolNormalizado;
         Usuario.status = true;
         Usuario.persona = persona;
         Usuario.cooperativa = cooperativa;
@@ -162,6 +180,9 @@ export class UsuariosService {
   async ObtenerUsuarioUsername(username: string): Promise<UsuariosEntity> {
     const usuario = await this.usuariosRepository.findOne({
       where: { username: username },
+      // Se cargan las relaciones para exponer la cooperativa y la persona del
+      // usuario (necesarias para fijar la cooperativa del Admin en el frontend).
+      relations: ['persona', 'cooperativa'],
     });
     if (!usuario) {
       throw new NotFoundException(
@@ -211,9 +232,20 @@ export class UsuariosService {
    * lance 404 si no existe antes de intentar borrarlo.
    */
   async eliminarUsuario(username: string): Promise<UsuariosEntity> {
-    return this.usuariosRepository.remove(
-      await this.ObtenerUsuarioUsername(username),
-    );
+    const usuario = await this.usuariosRepository.findOne({
+      where: { username: username },
+      relations: ['licencias'],
+    });
+    if (!usuario) {
+      throw new NotFoundException(
+        `El usuario con username ${username} no esta registrado.`,
+      );
+    }
+    // Eliminar primero sus licencias para no violar la llave foránea.
+    if (usuario.licencias && usuario.licencias.length > 0) {
+      await this.licenciaRepository.remove(usuario.licencias);
+    }
+    return this.usuariosRepository.remove(usuario);
   }
 
   /**
@@ -244,7 +276,15 @@ export class UsuariosService {
       existeUsuario.username =
         updateusuarioDTO.username ?? existeUsuario.username;
       existeUsuario.status = updateusuarioDTO.status ?? existeUsuario.status;
-      existeUsuario.rol = updateusuarioDTO.rol ?? existeUsuario.rol;
+      if (updateusuarioDTO.rol !== undefined) {
+        const rolNormalizado = normalizarRol(updateusuarioDTO.rol);
+        if (!rolNormalizado) {
+          throw new BadRequestException(
+            `Rol invalido. Roles permitidos: ${ROLES_VALIDOS.join(', ')}.`,
+          );
+        }
+        existeUsuario.rol = rolNormalizado;
+      }
       // Las relaciones se actualizan solo si el DTO las incluye; si no,
       // se conservan las que ya tiene el usuario.
       if (updateusuarioDTO.cedula_id) {
